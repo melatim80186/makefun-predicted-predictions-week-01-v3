@@ -149,7 +149,9 @@ def place(state, symbol, side, qty, limit, effect="open"):
         return {"status": "dry", "client_order_id": tag}
     save_state(state)
     code, data = http("POST", "/v1/orders", body, retry=False)
-    if code not in (200, 201):
+    if isinstance(data, dict) and isinstance(data.get("order"), dict):
+        data = data["order"]
+    if code not in (200, 201, 202):
         # Ambiguous or refused: resolve from the order list, never resend.
         try:
             for order in get_items("/v1/orders?limit=20"):
@@ -239,7 +241,7 @@ def main():
                    cfg["gross_cap"] * equity - gross, cash - 500)
         if room < 400:
             continue
-        if pos and float(pos["qty"]) > 20:
+        if pos and float(pos["qty"]) >= 5:
             price = float(pos["mark_price"])
         elif symbol in state.get("probes", {}):
             price = float(state["probes"][symbol])
@@ -255,8 +257,10 @@ def main():
                 continue
             save_state(state)
             code, data = http("POST", "/v1/orders", body, retry=False)
+            if isinstance(data, dict) and isinstance(data.get("order"), dict):
+                data = data["order"]
             fill = data.get("avg_fill_price") if isinstance(data, dict) else None
-            if code not in (200, 201) or not fill:
+            if code not in (200, 201, 202) or not fill:
                 print("probe failed", symbol, code, str(data)[:160])
                 continue
             price = float(fill)
