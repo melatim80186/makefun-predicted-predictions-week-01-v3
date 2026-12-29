@@ -62,6 +62,12 @@ UNIVERSE = [
     ("WILL_THE_US_INVADE_IRAN_BEFORE_2027_NO.POLYMARKET", "iran", 1),
     ("ISRAEL_X_IRAN_CEASEFIRE_CONTINUES_THROUG_4D0D0E11_YES.POLYMARKET", "iran", 1),
     ("US_X_IRAN_EFFECTIVE_CEASEFIRE_CONTINUES_378A9D4E_YES.POLYMARKET", "iran", 1),
+    ("WILL_THERE_BE_NO_CHANGE_IN_FED_INTEREST_AD820E18_YES.POLYMARKET", "fed", 1),
+    ("WILL_THE_FED_INCREASE_INTEREST_RATES_BY_2_26AC6432_NO.POLYMARKET", "fed", 1),
+    ("CUBAN_REGIME_FALLS_BY_JUNE_30_2027_NO.POLYMARKET", "cuba2", 1),
+    ("WILL_SATOSHI_MOVE_ANY_BITCOIN_BY_JUNE_30_2027_NO.POLYMARKET", "satoshi", 1),
+    ("WILL_CHINA_INVADE_TAIWAN_BY_DECEMBER_31_2027_NO.POLYMARKET", "taiwan2", 1),
+    ("US_X_CUBA_EFFECTIVE_CEASEFIRE_CONTINUES_60682D74_YES.POLYMARKET", "cuba2", 1),
     ("WILL_THERE_BE_NO_CHANGE_IN_FED_INTEREST_AD820E18_YES.POLYMARKET", "fed", 2),
     ("WILL_THE_FED_INCREASE_INTEREST_RATES_BY_2_26AC6432_NO.POLYMARKET", "fed", 2),
     ("WILL_THE_FED_DECREASE_INTEREST_RATES_BY_2_23A2493F_NO.POLYMARKET", "fed", 2),
@@ -186,7 +192,7 @@ def main():
     positions = {p["symbol"]: p for p in get_items("/v1/positions")}
     open_orders = [o for o in get_items("/v1/orders?limit=50")
                    if o.get("status") in ("open", "pending", "new",
-                                          "partially_filled")]
+                                          "accepted", "partially_filled")]
     busy = {o["symbol"] for o in open_orders}
     gross = sum(float(p["market_value"]) for p in positions.values())
     print(f"equity {equity:.0f} cash {cash:.0f} gross {gross:.0f} "
